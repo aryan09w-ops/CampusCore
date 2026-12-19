@@ -126,8 +126,20 @@ Open the application at:
 http://127.0.0.1:8000/
 
 ## Screenshots
+## Screenshots
 
-Screenshots of the application will be added here to show its different pages and features.
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin_dashboard.png)
+
+### Student Directory
+![Student Directory](screenshots/student_directory.png)
+
+### Student Profile
+![Student Profile](screenshots/student_profile.png)
+
+### Add New Student
+![Add New Student](screenshots/add_students.png)
+
 
 ## What I Learned
 
