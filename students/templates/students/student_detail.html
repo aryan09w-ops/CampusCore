@@ -1,0 +1,234 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ student.name }} | CampusCore</title>
+
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+
+    <style>
+        .profile-card {
+            background: white;
+            border: 1px solid #e8ecf2;
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 2px 7px rgba(24, 39, 75, 0.025);
+        }
+
+        .profile-heading {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .profile-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf2ff;
+            color: #4263eb;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .profile-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 21px;
+            color: #202b3c;
+            margin-bottom: 6px;
+        }
+
+        .profile-heading p {
+            color: #8994a4;
+            font-size: 12px;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            padding: 27px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-label {
+            color: #8994a4;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: #293548;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        @media (max-width: 600px) {
+            .profile-card {
+                padding: 20px 16px;
+            }
+
+            .profile-details {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h2>CampusCore</h2>
+
+        <div class="nav-right">
+
+            <a href="{% url 'home' %}" class="nav-label">
+                Dashboard
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <main class="container">
+
+        <section class="hero">
+
+            <p class="eyebrow">STUDENT MANAGEMENT</p>
+
+            <h1>Student Profile</h1>
+
+            <p class="hero-description">
+                View the complete information associated with this student record.
+            </p>
+
+        </section>
+
+
+        <section class="profile-card">
+
+            <div class="profile-heading">
+
+                <div class="profile-avatar">
+                    {{ student.name|first|upper }}
+                </div>
+
+                <div>
+                    <h2>{{ student.name }}</h2>
+
+                    <p>
+                        Student ID: {{ student.id }}
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="profile-details">
+
+                <div class="detail-item">
+                    <span class="detail-label">Full name</span>
+                    <span class="detail-value">{{ student.name }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Roll number</span>
+                    <span class="detail-value">{{ student.roll_number }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Email address</span>
+                    <span class="detail-value">{{ student.email }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Course</span>
+                    <span class="detail-value">{{ student.course }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Account status</span>
+
+                    {% if student.is_active %}
+                        <span class="status-badge active-status">
+                            <span class="status-dot"></span>
+                            Active
+                        </span>
+                    {% else %}
+                        <span class="status-badge inactive-status">
+                            <span class="status-dot"></span>
+                            Inactive
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-actions">
+
+                <a
+                    href="{% url 'edit_student' student.id %}"
+                    class="primary-button"
+                >
+                    Edit student
+                </a>
+
+                <a
+                    href="{% url 'home' %}"
+                    class="cancel-button"
+                >
+                    Back to dashboard
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            CampusCore Student Management System
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

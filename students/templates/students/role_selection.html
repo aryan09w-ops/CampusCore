@@ -1,0 +1,150 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Welcome | CampusCore</title>
+
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+
+    <style>
+        .role-container {
+            max-width: 850px;
+            margin: 90px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .role-container h1 {
+            font-size: 34px;
+            color: #202b3c;
+            margin-bottom: 12px;
+        }
+
+        .role-description {
+            color: #8994a4;
+            margin-bottom: 40px;
+        }
+
+        .role-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .role-card {
+            background: white;
+            border: 1px solid #e8ecf2;
+            border-radius: 14px;
+            padding: 35px 25px;
+            text-decoration: none;
+            color: #293548;
+            transition: 0.2s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+            border-color: #4263eb;
+            box-shadow: 0 8px 25px rgba(24, 39, 75, 0.08);
+        }
+
+        .role-icon {
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .role-card h2 {
+            margin-bottom: 12px;
+        }
+
+        .role-card p {
+            color: #8994a4;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .role-button {
+            display: inline-block;
+            background: #4263eb;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .role-options {
+                grid-template-columns: 1fr;
+            }
+
+            .role-container {
+                margin-top: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>CampusCore</h2>
+    </nav>
+
+    <main class="role-container">
+
+        <h1>Welcome to CampusCore</h1>
+
+        <p class="role-description">
+            Student Management System
+            <br>
+            Select your account type to continue.
+        </p>
+
+        <div class="role-options">
+
+            <a href="{% url 'admin_login' %}" class="role-card">
+
+                <div class="role-icon">🛡️</div>
+
+                <h2>Administrator</h2>
+
+                <p>
+                    Access the management dashboard to manage
+                    student records, courses and system information.
+                </p>
+
+                <span class="role-button">Admin Login</span>
+
+            </a>
+
+            <a href="{% url 'student_login' %}" class="role-card">
+
+                <div class="role-icon">🎓</div>
+
+                <h2>Student</h2>
+
+                <p>
+                    Sign in to view your personal student profile
+                    and academic information.
+                </p>
+
+                <span class="role-button">Student Login</span>
+
+            </a>
+
+        </div>
+
+        <footer class="footer">
+            CampusCore Student Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>

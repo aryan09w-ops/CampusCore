@@ -1,0 +1,74 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Student | CampusCore</title>
+
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <h2>CampusCore</h2>
+        </div>
+
+        <div class="nav-right">
+            <a href="{% url 'home' %}" class="nav-label">Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="hero">
+            <p class="eyebrow">STUDENT MANAGEMENT</p>
+            <h1>Add New Student</h1>
+            <p class="hero-description">
+                Enter the student's details to create a new record.
+            </p>
+        </section>
+
+        <section class="student-section form-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Student Information</h2>
+                    <p>Fill in the information below.</p>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="form-actions">
+                    <button type="submit">Add Student</button>
+                    <a href="{% url 'home' %}" class="cancel-button">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </section>
+
+        <footer class="footer">
+            CampusCore Student Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>

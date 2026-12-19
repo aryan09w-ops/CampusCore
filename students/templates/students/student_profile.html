@@ -1,0 +1,169 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | CampusCore</title>
+
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+    <link rel="stylesheet" href="{% static 'students/student_profile.css' %}">
+</head>
+
+<body>
+
+<div class="student-layout">
+
+    <aside class="student-sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">C</div>
+
+            <div class="brand-text">
+                <strong>CampusCore</strong>
+                <span>STUDENT MANAGEMENT</span>
+            </div>
+        </div>
+
+        <p class="student-sidebar-label">WORKSPACE</p>
+
+        <nav>
+            <a href="{% url 'student_profile' %}" class="student-nav-link">
+                <span>▦</span>
+                My Profile
+            </a>
+        </nav>
+
+        <div class="student-sidebar-bottom">
+            <p>
+                {{ student.name }}
+                <span>Student Account</span>
+            </p>
+
+            <a href="{% url 'password_change' %}" class="sidebar-logout">
+                Change Password
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout">
+                    <span>↪</span> Sign out
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+
+    <main class="student-main">
+
+        <header class="student-topbar">
+
+            <div class="student-breadcrumb">
+                Workspace &nbsp; / &nbsp; <strong>My Profile</strong>
+            </div>
+
+            <div class="student-topbar-right">
+                <div class="topbar-avatar">
+                    {{ student.name|first|upper }}
+                </div>
+
+                <strong>{{ request.user.username }}</strong>
+            </div>
+
+        </header>
+
+
+        <section class="student-content">
+
+            <div class="student-heading">
+                <p class="eyebrow">STUDENT PORTAL</p>
+
+                <h1>My Profile</h1>
+
+                <p>View your personal and academic information.</p>
+            </div>
+
+
+            <div class="student-welcome-card">
+
+                <div class="student-large-avatar">
+                    {{ student.name|first|upper }}
+                </div>
+
+                <div>
+                    <h2>Welcome, {{ student.name }}!</h2>
+                    <p>Your CampusCore student account is active.</p>
+                </div>
+
+            </div>
+
+
+            <section class="student-info-card">
+
+                <div class="student-info-header">
+                    <h2>Personal Information</h2>
+                    <p>Your registered student details.</p>
+                </div>
+
+
+                <div class="student-info-grid">
+
+                    <div class="student-info-item">
+                        <label>Full Name</label>
+                        <strong>{{ student.name }}</strong>
+                    </div>
+
+                    <div class="student-info-item">
+                        <label>Roll Number</label>
+                        <strong>{{ student.roll_number }}</strong>
+                    </div>
+
+                    <div class="student-info-item">
+                        <label>Email Address</label>
+                        <strong>{{ student.email }}</strong>
+                    </div>
+
+                    <div class="student-info-item">
+                        <label>Course</label>
+                        <strong>{{ student.course }}</strong>
+                    </div>
+
+                    <div class="student-info-item">
+                        <label>Account Status</label>
+
+                        {% if student.is_active %}
+                            <span class="student-profile-status">
+                                <span></span> Active
+                            </span>
+                        {% else %}
+                            <span class="student-profile-status inactive">
+                                <span></span> Inactive
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="student-info-item">
+                        <label>Username</label>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer class="student-page-footer">
+                CampusCore Student Portal
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
