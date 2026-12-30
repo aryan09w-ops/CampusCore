@@ -1,0 +1,55 @@
+{% extends 'students/base_app.html' %}
+
+{% block title %}Students{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block description %}{{ page_obj.paginator.count }} {% if is_filtered %}matching {% endif %}record{{ page_obj.paginator.count|pluralize }}{% endblock %}
+{% block actions %}<a href="{% url 'students:student_add' %}" class="button button-primary">Add student</a>{% endblock %}
+
+{% block content %}
+<section class="card card-flush">
+    <form method="get" class="filters" role="search">
+        {% for field in filter_form %}
+            <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+        {% endfor %}
+        <div class="actions">
+            <button type="submit" class="button button-primary">Apply</button>
+            {% if is_filtered %}<a href="{% url 'students:student_list' %}" class="button">Clear</a>{% endif %}
+        </div>
+    </form>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Roll number</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Course</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td><a href="{{ student.get_absolute_url }}" class="identity"><span class="avatar" aria-hidden="true">{{ student.name|first|upper }}</span><strong>{{ student.name }}</strong></a></td>
+                        <td>{{ student.roll_number }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.course }}</td>
+                        <td>{% include 'students/includes/status_badge.html' %}</td>
+                        <td>
+                            <div class="actions actions-end">
+                                <a href="{% url 'students:student_edit' student.pk %}" class="button button-small" aria-label="Edit {{ student.name }}">Edit</a>
+                                <a href="{% url 'students:student_delete' student.pk %}" class="button button-small button-danger" aria-label="Delete {{ student.name }}">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="empty">{% if is_filtered %}No students match these filters.{% else %}No students yet.{% endif %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'students/includes/pagination.html' %}
+</section>
+{% endblock %}

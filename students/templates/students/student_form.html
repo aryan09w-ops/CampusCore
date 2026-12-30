@@ -1,0 +1,18 @@
+{% extends 'students/base_app.html' %}
+
+{% block title %}{% if student %}Edit {{ student.name }}{% else %}Add student{% endif %}{% endblock %}
+{% block heading %}{% if student %}Edit student{% else %}Add student{% endif %}{% endblock %}
+{% block description %}{% if student %}Changing the email also updates the login account.{% else %}Creates the student record and its login account together.{% endif %}{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        {% include 'students/includes/form_fields.html' %}
+        <div class="actions">
+            <button type="submit" class="button button-primary">{% if student %}Save changes{% else %}Add student{% endif %}</button>
+            <a href="{% if student %}{{ student.get_absolute_url }}{% else %}{% url 'students:student_list' %}{% endif %}" class="button">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

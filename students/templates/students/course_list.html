@@ -1,0 +1,40 @@
+{% extends 'students/base_app.html' %}
+
+{% block title %}Courses{% endblock %}
+{% block heading %}Courses{% endblock %}
+{% block description %}{{ courses|length }} course{{ courses|length|pluralize }}{% endblock %}
+{% block actions %}<a href="{% url 'students:course_add' %}" class="button button-primary">Add course</a>{% endblock %}
+
+{% block content %}
+<section class="card card-flush">
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Students</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                    <tr>
+                        <td><a href="{% url 'students:student_list' %}?course={{ course.pk }}"><strong>{{ course.name }}</strong></a></td>
+                        <td>{{ course.student_count }}</td>
+                        <td>
+                            <div class="actions actions-end">
+                                <a href="{% url 'students:course_edit' course.pk %}" class="button button-small" aria-label="Edit {{ course.name }}">Edit</a>
+                                {% if not course.student_count %}
+                                    <a href="{% url 'students:course_delete' course.pk %}" class="button button-small button-danger" aria-label="Delete {{ course.name }}">Delete</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="empty">No courses yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

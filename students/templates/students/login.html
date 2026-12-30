@@ -1,0 +1,16 @@
+{% extends 'students/base_public.html' %}
+
+{% block title %}{{ role }} sign in{% endblock %}
+
+{% block content %}
+<section class="card login-card">
+    <h1>{{ role }} sign in</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include 'students/includes/form_fields.html' %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="button button-primary button-block">Sign in</button>
+    </form>
+</section>
+<a href="{% url 'students:role_selection' %}" class="muted">Choose a different account type</a>
+{% endblock %}

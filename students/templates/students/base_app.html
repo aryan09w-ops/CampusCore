@@ -1,0 +1,51 @@
+{% extends 'students/base.html' %}
+
+{% block body %}
+{% with current=request.resolver_match.url_name %}
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="app">
+    <aside class="sidebar">
+        <a href="{% url 'students:role_selection' %}" class="brand">
+            <span class="brand-icon" aria-hidden="true">C</span>
+            <span class="brand-text"><strong>CampusCore</strong><span>Student management</span></span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Main">
+            {% if request.user.is_staff %}
+                <a href="{% url 'students:dashboard' %}" {% if current == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+                <a href="{% url 'students:student_list' %}" {% if 'student_' in current %}aria-current="page"{% endif %}>Students</a>
+                <a href="{% url 'students:course_list' %}" {% if 'course_' in current %}aria-current="page"{% endif %}>Courses</a>
+            {% else %}
+                <a href="{% url 'students:student_profile' %}" {% if current == 'student_profile' %}aria-current="page"{% endif %}>My profile</a>
+            {% endif %}
+            <a href="{% url 'students:password_change' %}" {% if current == 'password_change' %}aria-current="page"{% endif %}>Change password</a>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <span class="topbar-user">
+                <span class="avatar avatar-small" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+                <strong>{{ request.user.username }}</strong>
+                <span class="muted">{% if request.user.is_staff %}Administrator{% else %}Student{% endif %}</span>
+            </span>
+            <form method="post" action="{% url 'students:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="button button-small">Sign out</button>
+            </form>
+        </header>
+
+        <main class="content" id="content">
+            {% include 'students/includes/messages.html' %}
+            <header class="page-heading">
+                <div>
+                    <h1>{% block heading %}{% endblock %}</h1>
+                    <p class="muted">{% block description %}{% endblock %}</p>
+                </div>
+                <div class="actions">{% block actions %}{% endblock %}</div>
+            </header>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

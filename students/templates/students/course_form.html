@@ -1,0 +1,17 @@
+{% extends 'students/base_app.html' %}
+
+{% block title %}{% if course %}Edit course{% else %}Add course{% endif %}{% endblock %}
+{% block heading %}{% if course %}Edit course{% else %}Add course{% endif %}{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        {% include 'students/includes/form_fields.html' %}
+        <div class="actions">
+            <button type="submit" class="button button-primary">{% if course %}Save changes{% else %}Add course{% endif %}</button>
+            <a href="{% url 'students:course_list' %}" class="button">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

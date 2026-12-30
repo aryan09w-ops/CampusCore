@@ -1,0 +1,12 @@
+{% extends 'students/base.html' %}
+
+{% block body %}
+<main class="public">
+    <a href="{% url 'students:role_selection' %}" class="brand brand-dark">
+        <span class="brand-icon" aria-hidden="true">C</span>
+        <span class="brand-text"><strong>CampusCore</strong><span>Student management</span></span>
+    </a>
+    {% include 'students/includes/messages.html' %}
+    {% block content %}{% endblock %}
+</main>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'students/base_public.html' %}
+
+{% block title %}Something went wrong{% endblock %}
+
+{% block content %}
+<h1>Something went wrong</h1>
+<p class="muted">The server hit an unexpected error. Please try again shortly.</p>
+<a href="{% url 'students:role_selection' %}" class="button button-primary">Go to home page</a>
+{% endblock %}

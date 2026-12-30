@@ -6,7 +6,7 @@ __pycache__/
 *.py[cod]
 
 # Django database
-db.sqlite3
+db.sqlite3*
 
 # Environment variables
 .env
@@ -16,3 +16,6 @@ student_credentials_*.csv
 
 # IDE files
 .vscode/
+
+# Collected static files
+staticfiles/

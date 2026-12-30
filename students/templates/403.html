@@ -1,0 +1,9 @@
+{% extends 'students/base_public.html' %}
+
+{% block title %}Access denied{% endblock %}
+
+{% block content %}
+<h1>Access denied</h1>
+<p class="muted">Your account does not have permission to view this page.</p>
+<a href="{% url 'students:role_selection' %}" class="button button-primary">Go to home page</a>
+{% endblock %}

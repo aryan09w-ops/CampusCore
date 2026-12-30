@@ -1,0 +1,47 @@
+{% extends 'students/base_app.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block description %}Enrolment at a glance.{% endblock %}
+{% block actions %}<a href="{% url 'students:student_add' %}" class="button button-primary">Add student</a>{% endblock %}
+
+{% block content %}
+<section class="stats" aria-label="Totals">
+    <a class="card" href="{% url 'students:student_list' %}"><span class="muted">Total students</span><strong>{{ stats.total }}</strong></a>
+    <a class="card" href="{% url 'students:student_list' %}?status=active"><span class="muted">Active</span><strong>{{ stats.active }}</strong></a>
+    <a class="card" href="{% url 'students:student_list' %}?status=inactive"><span class="muted">Inactive</span><strong>{{ stats.inactive }}</strong></a>
+    <a class="card" href="{% url 'students:course_list' %}"><span class="muted">Courses</span><strong>{{ courses|length }}</strong></a>
+</section>
+
+<div class="columns">
+    <section class="card">
+        <h2>Students by course</h2>
+        <ul class="bars">
+            {% for course in courses %}
+                <li>
+                    <a href="{% url 'students:student_list' %}?course={{ course.pk }}">{{ course.name }}</a>
+                    <span>{{ course.student_count }}</span>
+                    <progress value="{{ course.student_count }}" max="{{ stats.total|default:1 }}" aria-label="Share of students in {{ course.name }}"></progress>
+                </li>
+            {% empty %}
+                <li class="muted">No courses yet. <a class="link" href="{% url 'students:course_add' %}">Add one</a> before adding students.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>Recently added</h2>
+        <ul class="recent">
+            {% for student in recent_students %}
+                <li>
+                    <span class="avatar" aria-hidden="true">{{ student.name|first|upper }}</span>
+                    <span><a href="{{ student.get_absolute_url }}"><strong>{{ student.name }}</strong></a><br><span class="muted">{{ student.course }}</span></span>
+                    {% include 'students/includes/status_badge.html' %}
+                </li>
+            {% empty %}
+                <li class="muted">No students yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

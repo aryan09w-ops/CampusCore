@@ -1,244 +1,199 @@
-
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import get_user_model, logout
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.views import LoginView
 from django.contrib import messages
-from django.core.paginator import Paginator
-from django.db import transaction
+from django.contrib.auth import views as auth_views
+from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Count, ProtectedError, Q
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    TemplateView,
+    UpdateView,
+)
 
-from .models import Student
-from .forms import StudentForm, StudentCreationForm
+from . import services
+from .forms import (
+    AdminAuthenticationForm,
+    CourseForm,
+    StudentAuthenticationForm,
+    StudentCreationForm,
+    StudentFilterForm,
+    StudentForm,
+)
+from .mixins import ActiveAccountMixin, StaffRequiredMixin
+from .models import Course, Student
 
-User = get_user_model()
+
+# --- Authentication -------------------------------------------------------
 
 
-# Restrict management pages to staff users
-def admin_required(view):
-    return user_passes_test(
-        lambda user: user.is_authenticated and user.is_staff
-    )(view)
+class RoleSelectionView(TemplateView):
+    """Public landing page; forwards signed-in users to their home page."""
+
+    template_name = 'students/role_selection.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated:
+            if user.is_staff:
+                return redirect('students:dashboard')
+            if hasattr(user, 'student_profile'):
+                return redirect('students:student_profile')
+        return super().dispatch(request, *args, **kwargs)
 
 
-# Display the role-selection page
-def role_selection(request):
+class AdminLoginView(auth_views.LoginView):
+    template_name = 'students/login.html'
+    authentication_form = AdminAuthenticationForm
+    redirect_authenticated_user = True
+    extra_context = {'role': 'Administrator'}
 
-    if request.user.is_authenticated:
 
+class StudentLoginView(auth_views.LoginView):
+    template_name = 'students/login.html'
+    authentication_form = StudentAuthenticationForm
+    redirect_authenticated_user = True
+    extra_context = {'role': 'Student'}
+
+
+class PasswordChangeView(
+    ActiveAccountMixin, SuccessMessageMixin, auth_views.PasswordChangeView
+):
+    # Not "registration/password_change_form.html": django.contrib.admin ships
+    # a template with that name, and it would be found first.
+    template_name = 'students/password_change.html'
+    success_url = reverse_lazy('students:role_selection')
+    success_message = 'Your password has been changed.'
+
+
+# --- Student portal -------------------------------------------------------
+
+
+class StudentProfileView(ActiveAccountMixin, TemplateView):
+    """The signed-in student's own record."""
+
+    template_name = 'students/student_profile.html'
+
+    def dispatch(self, request, *args, **kwargs):
         if request.user.is_staff:
-            return redirect('home')
+            return redirect('students:dashboard')
+        return super().dispatch(request, *args, **kwargs)
 
-        if hasattr(request.user, 'student_profile'):
-            return redirect('student_profile')
-
-    return render(request, 'students/role_selection.html')
-
-
-# Administrator login
-class AdminLoginView(LoginView):
-
-    template_name = 'registration/login.html'
-
-    def form_valid(self, form):
-
-        if not form.get_user().is_staff:
-            form.add_error(
-                None,
-                'This account is not authorized for administrator login.'
-            )
-            return self.form_invalid(form)
-
-        return super().form_valid(form)
-
-    def get_success_url(self):
-        return reverse_lazy('home')
-
-
-# Student login
-class StudentLoginView(LoginView):
-
-    template_name = 'registration/login.html'
-
-    def form_valid(self, form):
-
-        user = form.get_user()
-
-        if user.is_staff:
-            form.add_error(
-                None,
-                'Administrators must use the administrator login.'
-            )
-            return self.form_invalid(form)
-
-        try:
-            student = user.student_profile
-        except Student.DoesNotExist:
-            form.add_error(
-                None,
-                'No student profile is linked to this account.'
-            )
-            return self.form_invalid(form)
-
-        if not student.is_active:
-            form.add_error(
-                None,
-                'Your student account is inactive. Contact the administrator.'
-            )
-            return self.form_invalid(form)
-
-        return super().form_valid(form)
-
-    def get_success_url(self):
-        return reverse_lazy('student_profile')
-
-
-# Admin dashboard
-@login_required
-@admin_required
-def home(request):
-
-    search_query = request.GET.get('search', '')
-
-    students = Student.objects.all()
-
-    if search_query:
-        students = students.filter(
-            name__icontains=search_query
-        ) | students.filter(
-            roll_number__icontains=search_query
-        ) | students.filter(
-            course__icontains=search_query
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            student=self.request.user.student_profile, **kwargs
         )
 
-    paginator = Paginator(students, 5)
-    page_obj = paginator.get_page(request.GET.get('page'))
 
-    total_students = Student.objects.count()
-    active_students = Student.objects.filter(is_active=True).count()
-
-    total_courses = Student.objects.values(
-        'course'
-    ).distinct().count()
-
-    return render(request, 'students/home.html', {
-        'students': page_obj,
-        'page_obj': page_obj,
-        'search_query': search_query,
-        'total_students': total_students,
-        'active_students': active_students,
-        'total_courses': total_courses
-    })
+# --- Administration -------------------------------------------------------
 
 
-# Display an individual student's profile to the administrator
-@login_required
-@admin_required
-def student_detail(request, student_id):
+class DashboardView(StaffRequiredMixin, TemplateView):
+    template_name = 'students/dashboard.html'
 
-    student = get_object_or_404(Student, id=student_id)
-
-    return render(request, 'students/student_detail.html', {
-        'student': student
-    })
-
-
-# Display the logged-in student's own profile
-@login_required
-def student_profile(request):
-
-    try:
-        student = request.user.student_profile
-    except Student.DoesNotExist:
-        messages.error(request, 'No student profile is linked to your account.')
-        logout(request)
-        return redirect('student_login')
-
-    if not student.is_active:
-        messages.error(request, 'Your student account is inactive.')
-        logout(request)
-        return redirect('student_login')
-
-    return render(request, 'students/student_profile.html', {
-        'student': student
-    })
+    def get_context_data(self, **kwargs):
+        stats = Student.objects.aggregate(
+            total=Count('pk'),
+            active=Count('pk', filter=Q(is_active=True)),
+        )
+        stats['inactive'] = stats['total'] - stats['active']
+        courses = Course.objects.annotate(
+            student_count=Count('students')
+        ).order_by('-student_count', 'name')
+        return super().get_context_data(
+            stats=stats,
+            courses=courses,
+            recent_students=Student.objects.select_related('course').order_by(
+                '-created_at', '-pk'
+            )[:5],
+            **kwargs,
+        )
 
 
-# Add a student and create their login account
-@login_required
-@admin_required
-def add_student(request):
+class StudentListView(StaffRequiredMixin, ListView):
+    template_name = 'students/student_list.html'
+    context_object_name = 'students'
+    paginate_by = 10
 
-    if request.method == 'POST':
-        form = StudentCreationForm(request.POST)
+    def get_queryset(self):
+        self.filter_form = StudentFilterForm(self.request.GET)
+        return self.filter_form.filter(Student.objects.select_related('course'))
 
-        if form.is_valid():
-            with transaction.atomic():
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            filter_form=self.filter_form,
+            is_filtered=any(self.filter_form.cleaned_data.values()),
+            **kwargs,
+        )
 
-                user = User.objects.create_user(
-                    username=form.cleaned_data['username'],
-                    password=form.cleaned_data['password'],
-                    email=form.cleaned_data['email']
-                )
 
-                student = form.save(commit=False)
-                student.user = user
-                student.save()
+class StudentDetailView(StaffRequiredMixin, DetailView):
+    queryset = Student.objects.select_related('course', 'user')
 
-            messages.success(
-                request,
-                'Student and login account created successfully!'
+
+class StudentCreateView(StaffRequiredMixin, SuccessMessageMixin, CreateView):
+    model = Student
+    form_class = StudentCreationForm
+    success_message = '%(name)s was added and can now sign in as “%(username)s”.'
+
+
+class StudentUpdateView(StaffRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = Student
+    form_class = StudentForm
+    success_message = '%(name)s was updated.'
+
+
+class StudentDeleteView(StaffRequiredMixin, DeleteView):
+    model = Student
+    template_name = 'students/confirm_delete.html'
+    success_url = reverse_lazy('students:student_list')
+    extra_context = {
+        'warning': 'This permanently deletes the student record and its login account.',
+    }
+
+    def form_valid(self, form):
+        name = self.object.name
+        services.delete_student(self.object)
+        messages.success(self.request, f'{name} was deleted.')
+        return redirect(self.success_url)
+
+
+class CourseListView(StaffRequiredMixin, ListView):
+    queryset = Course.objects.annotate(student_count=Count('students')).order_by('name')
+    context_object_name = 'courses'
+
+
+class CourseCreateView(StaffRequiredMixin, SuccessMessageMixin, CreateView):
+    model = Course
+    form_class = CourseForm
+    success_url = reverse_lazy('students:course_list')
+    success_message = '%(name)s was added.'
+
+
+class CourseUpdateView(StaffRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = Course
+    form_class = CourseForm
+    success_url = reverse_lazy('students:course_list')
+    success_message = '%(name)s was updated.'
+
+
+class CourseDeleteView(StaffRequiredMixin, DeleteView):
+    model = Course
+    template_name = 'students/confirm_delete.html'
+    success_url = reverse_lazy('students:course_list')
+    extra_context = {'warning': 'Courses with enrolled students cannot be deleted.'}
+
+    def form_valid(self, form):
+        name = self.object.name
+        try:
+            self.object.delete()
+        except ProtectedError:
+            messages.error(
+                self.request,
+                f'{name} still has enrolled students, so it was not deleted.',
             )
-
-            return redirect('home')
-
-    else:
-        form = StudentCreationForm()
-
-    return render(request, 'students/add_student.html', {
-        'form': form
-    })
-
-
-# Edit an existing student
-@login_required
-@admin_required
-def edit_student(request, student_id):
-
-    student = get_object_or_404(Student, id=student_id)
-
-    if request.method == 'POST':
-        form = StudentForm(request.POST, instance=student)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Student updated successfully!')
-            return redirect('home')
-
-    else:
-        form = StudentForm(instance=student)
-
-    return render(request, 'students/edit_student.html', {
-        'form': form,
-        'student': student
-    })
-
-
-# Delete a student and their linked login account
-@login_required
-@admin_required
-def delete_student(request, student_id):
-
-    if request.method == 'POST':
-        student = get_object_or_404(Student, id=student_id)
-
-        with transaction.atomic():
-            user = student.user
-            student.delete()
-
-            if user:
-                user.delete()
-
-        messages.success(request, 'Student deleted successfully!')
-
-    return redirect('home')
+        else:
+            messages.success(self.request, f'{name} was deleted.')
+        return redirect(self.success_url)
